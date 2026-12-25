@@ -1,4 +1,4 @@
-"""Export a trained model to ONNX, run with: python export.py --cfg YAML_CONFIG_PATH -w .../models/best.pth
+"""Export a trained model to ONNX, run with: python export.py -w .../models/best.pth
 Writes model.onnx to the export run's models dir. It takes any batch size, and holds the class names and
 the settings of the eval transform, which server/app.py reads
 """
@@ -12,7 +12,7 @@ import torch
 from omegaconf import OmegaConf
 
 from src.augmentations import build_transforms
-from src.config_parser import add_common_args, load_config, make_run_dir
+from src.config_parser import add_common_args, load_checkpoint, make_run_dir
 from src.loggers import setup_logging
 from src.models import MODELS
 from src.utils.export_utils import export_onnx
@@ -26,7 +26,7 @@ def main():
     parser.add_argument("-w", "--weights", required=True, help="Checkpoint to export, e.g. .../models/best.pth")
     args = parser.parse_args()
 
-    config = load_config(args.config, args.override)
+    checkpoint, config = load_checkpoint(args.weights, args.override)
     run_dir = make_run_dir(config, args.run_id)
     setup_logging(osp.join(run_dir, "logs", "export.log"))
     OmegaConf.save(config, osp.join(run_dir, "config.yaml"))
@@ -34,8 +34,7 @@ def main():
         logging.getLogger(name).setLevel(logging.WARNING)
 
     # the export runs on the CPU and needs only the model, not the trainer or the datasets
-    model = MODELS[config.model.type](**config.model.args)
-    checkpoint = torch.load(args.weights, map_location="cpu", weights_only=True)
+    model = MODELS[config.model.type](**config.model.args, num_classes=len(checkpoint["classes"]))
     model.load_state_dict(checkpoint["model"])
     _, _, eval_settings = build_transforms(config.dataset.preprocess)
 

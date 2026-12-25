@@ -12,8 +12,7 @@ trainer:
   use_tensorboard: true
 model:
   type: MnistModel
-  args:
-    num_classes: 10
+  args: {}
 dataset:
   type: MnistDataset
   args:

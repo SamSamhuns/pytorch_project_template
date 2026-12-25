@@ -34,7 +34,7 @@
       "id": "best",
       "type": "database",
       "label": "best.pth",
-      "sublabel": "weights, classes",
+      "sublabel": "weights, classes, config",
       "stage": 0,
       "row": 1,
       "sources": [
@@ -183,7 +183,7 @@
       "id": "best-to-test",
       "from": "best",
       "to": "test",
-      "label": "weights",
+      "label": "weights, config",
       "fromSide": "top",
       "toSide": "left"
     },
@@ -191,13 +191,13 @@
       "id": "best-to-inference",
       "from": "best",
       "to": "inference",
-      "label": "weights, classes"
+      "label": "weights, classes, config"
     },
     {
       "id": "best-to-export",
       "from": "best",
       "to": "export",
-      "label": "weights, classes",
+      "label": "weights, classes, config",
       "variant": "emphasis",
       "fromSide": "bottom",
       "toSide": "left"
@@ -246,7 +246,7 @@
       "dot": "cyan",
       "title": "Inputs",
       "items": [
-        "Each script also takes the run's YAML config, which names the model and the eval transform",
+        "The checkpoint also holds the config of its training run, which names the model and the eval transform",
         "Checkpoints hold the class names, so predictions are named, not numbered"
       ]
     },

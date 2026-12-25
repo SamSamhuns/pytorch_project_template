@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 
 def main():
     parser = argparse.ArgumentParser(description="Train an image classifier")
+    parser.add_argument("--cfg", "--config", dest="config", required=True, help="YAML config file path")
     add_common_args(parser, run_prefix="train")
     parser.add_argument("-r", "--resume", help="Checkpoint to resume training from, e.g. .../models/last.pth")
     parser.add_argument("-v", "--verbose", action="store_true", help="Also log the label counts and batch losses")
@@ -52,7 +53,7 @@ def main():
         dataset, config.dataloader, pin_memory=device.type == "cuda", generator=generator
     )
 
-    model = MODELS[config.model.type](**config.model.args)
+    model = MODELS[config.model.type](**config.model.args, num_classes=len(dataset.classes))
     trainer = ClassifierTrainer(config, model, run_dir, device, classes=dataset.classes, verbose=args.verbose)
     if args.resume:
         trainer.load(args.resume)

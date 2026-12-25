@@ -4,11 +4,11 @@ import torch
 from src.models import torchvision_classifier
 
 
-def test_feat_extract_mode(classifier_model_params):
-    """Test feature extraction mode returns the backbone features instead of class scores."""
+@pytest.mark.parametrize("num_classes", [0, 10])
+def test_feat_extract_mode(classifier_model_params, num_classes):
+    """Feature extraction returns the backbone features, whatever class count the dataset gives."""
     classifier_model_params["feat_extract"] = True
-    # No classes when feature extraction is enabled
-    classifier_model_params["num_classes"] = 0
+    classifier_model_params["num_classes"] = num_classes
 
     model = torchvision_classifier(**classifier_model_params).eval()
     output = model(torch.rand(1, 3, 224, 224))
@@ -31,9 +31,3 @@ def test_classifier_mode_output_shape(classifier_model_params, device):
     test_input = torch.rand(1, 3, 224, 224)
     output = model(test_input.to(device))
     assert output.shape == (1, 10), "Output shape should match the number of classes."
-
-
-def test_raises_with_incompatible_parameters():
-    """Test that the model raises an error if feature extraction is requested with num_classes set."""
-    with pytest.raises(RuntimeError):
-        torchvision_classifier(feat_extract=True, num_classes=10)

@@ -14,7 +14,6 @@ model:
   type: torchvision_classifier
   args:
     backbone: mobilenet_v2
-    num_classes: 20
     feat_extract: false
     pretrained_weights: MobileNet_V2_Weights.IMAGENET1K_V1
 dataset:

@@ -1,5 +1,5 @@
 """Inference on an image file or a dir of images,
-run with: python inference.py --cfg YAML_CONFIG_PATH -w .../models/best.pth -s IMAGE_OR_DIR
+run with: python inference.py -w .../models/best.pth -s IMAGE_OR_DIR
 Logs the most likely class of each image with its probability, and writes them to the run's logs/pred.txt
 """
 
@@ -14,7 +14,7 @@ from PIL import Image
 from torchvision.datasets.folder import is_image_file
 
 from src.augmentations import build_transforms
-from src.config_parser import add_common_args, load_config, make_run_dir
+from src.config_parser import add_common_args, load_checkpoint, make_run_dir
 from src.loggers import setup_logging
 from src.models import MODELS
 from src.utils.common import get_device
@@ -29,15 +29,14 @@ def main():
     parser.add_argument("-s", "--source_path", required=True, help="Image file or dir of images to classify")
     args = parser.parse_args()
 
-    config = load_config(args.config, args.override)
+    checkpoint, config = load_checkpoint(args.weights, args.override)
     run_dir = make_run_dir(config, args.run_id)
     setup_logging(osp.join(run_dir, "logs", "inference.log"))
     OmegaConf.save(config, osp.join(run_dir, "config.yaml"))
     device = get_device(config.device)
 
     # inference needs only the model and the eval transform, not the trainer or the datasets
-    model = MODELS[config.model.type](**config.model.args)
-    checkpoint = torch.load(args.weights, map_location="cpu", weights_only=True)
+    model = MODELS[config.model.type](**config.model.args, num_classes=len(checkpoint["classes"]))
     model.load_state_dict(checkpoint["model"])
     model = model.to(device).eval()
     classes = checkpoint["classes"]

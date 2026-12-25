@@ -10,7 +10,7 @@ The review that planned the work, with every measurement behind it, was kept in 
 
 - **Results that were silently wrong are fixed.** Pretrained backbones were re-initialized before training, `best.pth` was usually the last epoch, binary ROC-AUC used the wrong scores, and every reported loss was about `batch_size` times too small. The fixes come with tests that fail without them.
 - **Documented paths that crashed now work:** the WebDataset config, MNIST training and inference, the FastAPI server, and quantized export, which was removed.
-- **There is much less code.** `src/` went from 3,693 lines in 44 files to 832 lines in 22, mostly by deleting dead code and by using what torch, torchvision, scikit-learn and the standard library already provide.
+- **There is much less code.** `src/` went from 3,693 lines in 44 files to 842 lines in 22, mostly by deleting dead code and by using what torch, torchvision, scikit-learn and the standard library already provide.
 - **The stack is current:** Python 3.11 to 3.14, torch 2.14, one `uv.lock`, ruff in CI, and slim Docker images.
 - **The tests catch real bugs.** They cover the fixes above, run offline and take about 12 s.
 
@@ -67,7 +67,7 @@ About 1,400 lines were deleted together with their tests, none of them on the ma
 | Before | Now | Why |
 | --- | --- | --- |
 | Models ended in `LogSoftmax`, trained with `NLLLoss` | Models return logits, trained with `CrossEntropyLoss`; the classifier configs add label smoothing | Softmax belongs in metrics and inference, and the exported ONNX model returns the logits that serving expects |
-| Checkpoints held only the weights, and resuming restarted at epoch 1 | `last.pth` and `best.pth` hold the model, the optimizer, the LR scheduler, the epoch and the best val accuracy | `-r` continues training where it stopped |
+| Checkpoints held only the weights, and resuming restarted at epoch 1 | `last.pth` and `best.pth` hold the model, the optimizer, the LR scheduler, the epoch, the best val accuracy, the class names and the config | `-r` continues training where it stopped, and testing, inference and export use the same config as training |
 | fp16 autocast without a gradient scaler, in training only | bfloat16 autocast in training and evaluation | fp16 without a scaler risks underflowing gradients, and bf16 needs no scaler |
 | A `device` plus a `gpu_device` list for DataParallel | One `device`, such as `cuda`, `cuda:1` or `cpu` | PyTorch recommends DDP over DataParallel; DDP can be added when multi-GPU training is needed |
 | A ReduceLROnPlateau that could never fire, and a custom warmup that trained epoch 1 at LR 0 | Any scheduler in `torch.optim.lr_scheduler`, by default `CosineAnnealingLR`, with an optional linear warmup | The LR was constant in every shipped config |
@@ -137,23 +137,23 @@ About 1,400 lines were deleted together with their tests, none of them on the ma
 | --- | --- |
 | `poetry install`, or `pip install -r requirements/train.txt` | `uv sync --extra cpu`, or `uv sync --extra cu130` for NVIDIA GPUs |
 | `python train.py` with a default config | `python train.py --cfg CONFIG`; the config is required |
-| `test.py`, `export.py` or `inference.py` with `-r CHECKPOINT` | `-w CHECKPOINT`. `train.py` keeps `-r` for resuming |
+| `test.py`, `export.py` or `inference.py` with `-r CHECKPOINT` | `-w CHECKPOINT`, without a config, as the checkpoint holds it. `train.py` keeps `-r` for resuming |
 | `--dev cpu`, `--gpu_device 0` | `-o device=cpu`, `-o device=cuda:0` |
 | `--mode TRAIN` | `train.py` tests `best.pth` when the dataset has a test split; `-o dataset.args.test_path=null` skips it |
-| `export.py --mode ONNX_TS` or `ONNX_DYNAMO` | `export.py --cfg CONFIG -w CHECKPOINT` writes `model.onnx` |
+| `export.py --mode ONNX_TS` or `ONNX_DYNAMO` | `export.py -w CHECKPOINT` writes `model.onnx` |
 
 - **Config types:** `model.type: ClassifierModel` is now `torchvision_classifier`, `dataset.preprocess` takes one `type`, `imagenet_transforms` or `mnist_transforms`, with its `args`, and the loss is `CrossEntropyLoss`, as the models return logits.
 - **Config sections:** `dataloader` holds only `batch_size` and `num_workers`, without `type` and `args`, `validation_split` moved to `dataset.args`, and `metrics.average` is new.
-- **Removed config keys:** `mode`, `git_hash`, `gpu_device`, `quant_backend`, `trainer.type`, `trainer.resume_checkpoint`, `trainer.save_best_only`, `trainer.weight_save_freq`, `trainer.verbosity`, `trainer.tensorboard_port`, `dataset.num_classes` and `model.info`. Unknown keys now raise, so compare a copied config with [configs/README.md](../configs/README.md).
-- **Checkpoints** from before the modernization don't load.
+- **Removed config keys:** `mode`, `git_hash`, `gpu_device`, `quant_backend`, `trainer.type`, `trainer.resume_checkpoint`, `trainer.save_best_only`, `trainer.weight_save_freq`, `trainer.verbosity`, `trainer.tensorboard_port`, `dataset.num_classes`, `model.args.num_classes` (the dataset gives the count) and `model.info`. Unknown keys now raise, so compare a copied config with [configs/README.md](../configs/README.md).
+- **Checkpoints** from before the modernization don't load. `test.py`, `inference.py` and `export.py` also reject later ones that hold no config.
 - **WebDataset shards** written by the old converter need converting again with `scripts/convert_dataset_to_tar.py`.
 
 ## Before and after, measured
 
 | | Before | Now |
 | --- | --- | --- |
-| `src/` | 3,693 lines in 44 files | 832 lines in 22 files |
-| Tests | 119 passed, catching none of the bugs above | 67 passed and 3 that need CUDA, offline, in about 12 s |
+| `src/` | 3,693 lines in 44 files | 842 lines in 22 files |
+| Tests | 119 passed, catching none of the bugs above | 69 passed and 3 that need CUDA, offline, in about 12 s |
 | CI download per job | 3.9 GB | 184 MB |
 | Training image, compressed | about 11 GB | 3.2 GB with CUDA, 0.41 GB with CPU-only torch |
 | Server | couldn't start | 113 MB image, ONNX Runtime |
