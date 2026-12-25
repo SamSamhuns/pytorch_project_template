@@ -11,7 +11,7 @@ dependencies = [
     "matplotlib>=3.11,<4",
     "numpy>=2.4,<3",
     "omegaconf>=2.4,<2.5",
-    "onnxruntime>=1.32,<1.33",
+    "onnxruntime>=1.28,<1.29",  # 1.29 and later send usage telemetry to Microsoft by default
     "onnxscript>=0.7,<0.8",
     "pillow>=13,<14",
     "scikit-learn>=1.9,<2",
@@ -33,7 +33,7 @@ dev = [{ include-group = "test" }, { include-group = "server" }, "pre-commit>=4.
 server = [
     "fastapi>=0.168,<0.169",
     "numpy>=2.4,<3",
-    "onnxruntime>=1.32,<1.33",
+    "onnxruntime>=1.28,<1.29",  # 1.29 and later send usage telemetry to Microsoft by default
     "pillow>=13,<14",
     "python-multipart>=0.0.32,<0.1",
     "uvicorn>=0.58,<0.59",
