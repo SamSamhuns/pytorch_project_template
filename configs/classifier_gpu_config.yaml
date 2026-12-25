@@ -15,7 +15,6 @@ model:
   args:
     backbone: mobilenet_v2
     feat_extract: false
-    num_classes: 20
     pretrained_weights: MobileNet_V2_Weights.IMAGENET1K_V1
 dataset:
   type: ClassifierDataset

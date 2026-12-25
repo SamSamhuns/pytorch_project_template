@@ -71,7 +71,7 @@ class ClassifierTrainer:
             self.writer.add_text("config", textwrap.indent(OmegaConf.to_yaml(cfg), "    "))
 
     def save(self, file_name: str) -> str:
-        """Save everything needed to resume training to run_dir/models/file_name, and return its path"""
+        """Save all that resuming, testing and inference need to run_dir/models/file_name, and return its path"""
         checkpoint = {
             "model": self.model.state_dict(),
             "optimizer": self.optimizer.state_dict(),
@@ -79,6 +79,8 @@ class ClassifierTrainer:
             "epoch": self.epoch,
             "best_val_acc": self.best_val_acc,
             "classes": self.classes,  # for inference.py and export.py, which name the predicted classes
+            # for test.py, inference.py and export.py; plain dicts and lists, which weights_only=True can load
+            "config": OmegaConf.to_container(self.cfg, resolve=True),
         }
         path = osp.join(self.run_dir, "models", file_name)
         torch.save(checkpoint, path)

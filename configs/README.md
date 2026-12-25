@@ -25,10 +25,9 @@ trainer:
 # Model configuration
 model:
   type: torchvision_classifier  # MODELS in src/models: torchvision_classifier, MnistModel or CustomModel
-  args:
+  args:  # Without num_classes: the scripts give the model the number of classes in the dataset
     backbone: mobilenet_v2  # Backbone network for feature extraction
     feat_extract: false  # If true, the last Linear layer becomes Identity and the model returns features, not class scores
-    num_classes: 20  # Number of output classes
     pretrained_weights: MobileNet_V2_Weights.IMAGENET1K_V1  # Pretrained weights to initialize the backbone
 
 # Dataset configuration

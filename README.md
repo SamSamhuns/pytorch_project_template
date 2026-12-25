@@ -62,7 +62,7 @@ python train.py --cfg configs/mnist_config.yaml -r checkpoints/mnist_image_class
 1. `load_config` reads the YAML config and applies the `-o key=value` overrides, and `make_run_dir` creates `save_dir/experiment_name/RUN_ID`. The run saves its `config.yaml`, logs, checkpoints and TensorBoard logs there.
 2. `build_transforms` returns the train and eval transforms that `dataset.preprocess` names (`src/augmentations`).
 3. `DATASETS[dataset.type]` loads the train, val and test splits, and `build_dataloaders` wraps each in a DataLoader (`src/datasets`).
-4. `MODELS[model.type]` builds the model (`src/models`).
+4. `MODELS[model.type]` builds the model, with one output for each class in the dataset (`src/models`).
 5. `ClassifierTrainer` builds the loss, optimizer and LR scheduler the config names in `torch.nn`, `torch.optim` and `torch.optim.lr_scheduler` (`src/trainers`). `fit()` trains, validates every `trainer.valid_freq` epochs, and saves `last.pth` every epoch and `best.pth` whenever the val accuracy improves.
 6. `evaluate()` tests `best.pth` on the test split.
 
@@ -133,16 +133,18 @@ python train.py --cfg configs/classifier_webdataset_cpu_config.yaml
 
 ## Test
 
-Test a checkpoint on the test split of the config's dataset:
+Test a checkpoint on the test split of the dataset it was trained on:
 
 ```shell
-python test.py --cfg CONFIG_FILE -w checkpoints/EXPERIMENT_NAME/RUN_ID/models/best.pth
+python test.py -w checkpoints/EXPERIMENT_NAME/RUN_ID/models/best.pth
 ```
+
+The checkpoint holds the config of its training run, with the `-o` overrides of that run, so `test.py`, `export.py` and `inference.py` take no `--cfg`. Use `-o` to change a value, e.g. `-o dataset.args.root=NEW_DIR` if the dataset moved.
 
 ## Export
 
 ```shell
-python export.py --cfg CONFIG_FILE -w checkpoints/EXPERIMENT_NAME/RUN_ID/models/best.pth
+python export.py -w checkpoints/EXPERIMENT_NAME/RUN_ID/models/best.pth
 ```
 
 This writes `model.onnx` to the export run's `models` dir, e.g. `checkpoints/EXPERIMENT_NAME/export_DATE_TIME/models/model.onnx`, and checks that ONNX Runtime's outputs match the PyTorch model's. The ONNX model takes any batch size, and holds the class names and the settings of the eval transform, which the server reads.
@@ -160,7 +162,7 @@ tensorboard --logdir=checkpoints --port=6006
 ## Inference
 
 ```shell
-python inference.py --cfg CONFIG_FILE -w checkpoints/EXPERIMENT_NAME/RUN_ID/models/best.pth -s IMAGE_FILE_OR_DIR
+python inference.py -w checkpoints/EXPERIMENT_NAME/RUN_ID/models/best.pth -s IMAGE_FILE_OR_DIR
 ```
 
 This logs the most likely class of each image with its probability, and writes them to the run's `logs/pred.txt`.

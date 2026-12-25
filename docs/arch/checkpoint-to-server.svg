@@ -601,9 +601,9 @@ rect.c-bg-rect { fill: var(--bg); }
         <text x="960" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">05 / Clients</text>
 
         <!-- Flow paths -->
-        <path data-edge-from="best" data-edge-to="test" data-edge-label="weights" data-edge-key="0" data-edge-id="best-to-test" data-composition-points="100,242;100,157;259,157" d="M 100 242 L 100 157 L 259 157" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="best" data-edge-to="inference" data-edge-label="weights, classes" data-edge-key="1" data-edge-id="best-to-inference" data-composition-points="156,271;259,271" d="M 156 271 L 259 271" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="best" data-edge-to="export" data-edge-label="weights, classes" data-edge-key="2" data-edge-id="best-to-export" data-composition-points="100,300;100,385;259,385" d="M 100 300 L 100 385 L 259 385" class="a-emphasis" data-animate="edge" style="--step: 2;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="best" data-edge-to="test" data-edge-label="weights, config" data-edge-key="0" data-edge-id="best-to-test" data-composition-points="100,242;100,157;259,157" d="M 100 242 L 100 157 L 259 157" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="best" data-edge-to="inference" data-edge-label="weights, classes, config" data-edge-key="1" data-edge-id="best-to-inference" data-composition-points="156,271;259,271" d="M 156 271 L 259 271" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="best" data-edge-to="export" data-edge-label="weights, classes, config" data-edge-key="2" data-edge-id="best-to-export" data-composition-points="100,300;100,385;259,385" d="M 100 300 L 100 385 L 259 385" class="a-emphasis" data-animate="edge" style="--step: 2;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="test" data-edge-to="metrics" data-edge-label="metrics" data-edge-key="3" data-edge-id="test-to-metrics" data-composition-points="371,157;474,157" d="M 371 157 L 474 157" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="inference" data-edge-to="preds" data-edge-label="predictions" data-edge-key="4" data-edge-id="inference-to-preds" data-composition-points="371,271;474,271" d="M 371 271 L 474 271" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="export" data-edge-to="onnx" data-edge-label="graph, metadata" data-edge-key="5" data-edge-id="export-to-onnx" data-composition-points="371,385;474,385" d="M 371 385 L 474 385" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
@@ -612,8 +612,8 @@ rect.c-bg-rect { fill: var(--bg); }
         <path data-edge-from="server" data-edge-to="client" data-edge-label="top_k classes" data-edge-key="8" data-edge-id="server-reply" data-composition-points="801,394;904,394" d="M 801 394 L 904 394" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
-        <g id="node-best" data-node-id="best" data-node-label="best.pth" tabindex="0" role="button" aria-label="Focus best.pth, weights, classes, 01 / Checkpoint" aria-pressed="false" data-node-kind="database" data-node-sublabel="weights, classes" data-node-context="01 / Checkpoint">
-          <title>best.pth · weights, classes · 01 / Checkpoint</title>
+        <g id="node-best" data-node-id="best" data-node-label="best.pth" tabindex="0" role="button" aria-label="Focus best.pth, weights, classes, config, 01 / Checkpoint" aria-pressed="false" data-node-kind="database" data-node-sublabel="weights, classes, config" data-node-context="01 / Checkpoint">
+          <title>best.pth · weights, classes, config · 01 / Checkpoint</title>
           <rect x="44" y="242" width="112" height="58" rx="6" class="c-mask"/>
           <rect x="44" y="242" width="112" height="58" rx="6" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(50 248) scale(0.6875)">
@@ -621,7 +621,7 @@ rect.c-bg-rect { fill: var(--bg); }
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
           <text data-node-label="" x="90" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">best.pth</text>
-          <text x="100" y="279" class="t-muted" font-size="7" text-anchor="middle">weights, classes</text>
+          <text x="100" y="279" class="t-muted" font-size="7" text-anchor="middle">weights, classes, config</text>
         </g>
 
         <g id="node-test" data-node-id="test" data-node-label="test.py" tabindex="0" role="button" aria-label="Focus test.py, test split, 02 / Scripts" aria-pressed="false" data-node-kind="backend" data-node-sublabel="test split" data-node-context="02 / Scripts">
@@ -719,17 +719,17 @@ rect.c-bg-rect { fill: var(--bg); }
         </g>
 
         <!-- Flow labels -->
-        <g data-edge-from="best" data-edge-to="test" data-edge-label="weights" data-edge-key="0" data-edge-id="best-to-test">
-          <rect x="156.35" y="136" width="46.3" height="16" rx="4" class="c-mask"/>
-          <text x="179.5" y="147" class="t-edge-default" font-size="8" text-anchor="middle">weights</text>
+        <g data-edge-from="best" data-edge-to="test" data-edge-label="weights, config" data-edge-key="0" data-edge-id="best-to-test">
+          <rect x="136.75" y="136" width="85.5" height="16" rx="4" class="c-mask"/>
+          <text x="179.5" y="147" class="t-edge-default" font-size="8" text-anchor="middle">weights, config</text>
         </g>
-        <g data-edge-from="best" data-edge-to="inference" data-edge-label="weights, classes" data-edge-key="1" data-edge-id="best-to-inference">
-          <rect x="162.3" y="250" width="90.4" height="16" rx="4" class="c-mask"/>
-          <text x="207.5" y="261" class="t-edge-default" font-size="8" text-anchor="middle">weights, classes</text>
+        <g data-edge-from="best" data-edge-to="inference" data-edge-label="weights, classes, config" data-edge-key="1" data-edge-id="best-to-inference">
+          <rect x="142.7" y="222" width="129.6" height="16" rx="4" class="c-mask"/>
+          <text x="207.5" y="233" class="t-edge-default" font-size="8" text-anchor="middle">weights, classes, config</text>
         </g>
-        <g data-edge-from="best" data-edge-to="export" data-edge-label="weights, classes" data-edge-key="2" data-edge-id="best-to-export">
-          <rect x="134.3" y="364" width="90.4" height="16" rx="4" class="c-mask"/>
-          <text x="179.5" y="375" class="t-edge-emphasis" font-size="8" text-anchor="middle">weights, classes</text>
+        <g data-edge-from="best" data-edge-to="export" data-edge-label="weights, classes, config" data-edge-key="2" data-edge-id="best-to-export">
+          <rect x="114.7" y="364" width="129.6" height="16" rx="4" class="c-mask"/>
+          <text x="179.5" y="375" class="t-edge-emphasis" font-size="8" text-anchor="middle">weights, classes, config</text>
         </g>
         <g data-edge-from="test" data-edge-to="metrics" data-edge-label="metrics" data-edge-key="3" data-edge-id="test-to-metrics">
           <rect x="399.35" y="136" width="46.3" height="16" rx="4" class="c-mask"/>

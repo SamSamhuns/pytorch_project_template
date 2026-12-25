@@ -4,10 +4,11 @@ import argparse
 import os.path as osp
 
 import pytest
+import torch
 from omegaconf import OmegaConf
 from omegaconf.errors import ConfigAttributeError
 
-from src.config_parser import add_common_args, load_config, make_run_dir
+from src.config_parser import add_common_args, load_checkpoint, load_config, make_run_dir
 
 
 @pytest.fixture
@@ -35,6 +36,13 @@ def test_override_needs_a_value(config_path):
         load_config(config_path, ["optimizer.args.lr"])
 
 
+def test_checkpoint_without_a_config_raises(tmp_path):
+    """A checkpoint from before train.py stored its config must not give a bare KeyError"""
+    torch.save({"model": {}, "classes": ["ant", "bee"]}, tmp_path / "best.pth")
+    with pytest.raises(ValueError, match="holds no config"):
+        load_checkpoint(str(tmp_path / "best.pth"), [])
+
+
 def test_make_run_dir(config_path):
     run_dir = make_run_dir(load_config(config_path), "train_1")
     assert run_dir.endswith(osp.join("runs", "exp", "train_1"))
@@ -45,7 +53,6 @@ def test_make_run_dir(config_path):
 def test_common_args():
     parser = argparse.ArgumentParser()
     add_common_args(parser, run_prefix="train")
-    args = parser.parse_args(["--cfg", "configs/mnist_config.yaml", "-o", "trainer.epochs=2", "device=cpu"])
-    assert args.config == "configs/mnist_config.yaml"
+    args = parser.parse_args(["-o", "trainer.epochs=2", "device=cpu"])
     assert args.override == ["trainer.epochs=2", "device=cpu"]
     assert args.run_id.startswith("train_")
