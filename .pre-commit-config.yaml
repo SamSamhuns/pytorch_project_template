@@ -6,7 +6,7 @@ repos:
     -   id: end-of-file-fixer
     -   id: trailing-whitespace
 -   repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.3  # keep in sync with the ruff version in pyproject.toml
+    rev: v0.17.8  # keep in sync with the ruff version in pyproject.toml
     hooks:
       - id: ruff-check
         args: [--fix]     # auto-fix lint issues
